@@ -1,0 +1,29 @@
+
+mkdir -p .opencode/agents/{feature,bugfix} \
+  .opencode/workflows \
+  .opencode/commands \
+  documentation/decisions \
+  tickets/{features,bugfixes} \
+  templates/{feature,bugfix}
+
+touch \
+  .opencode/agents/feature/feature-orchestrator.md \
+  .opencode/agents/feature/feature-analyser.md \
+  .opencode/agents/feature/feature-architect.md \
+  .opencode/agents/feature/feature-developer.md \
+  .opencode/agents/feature/feature-tester.md \
+  .opencode/agents/bugfix/bugfix-orchestrator.md \
+  .opencode/agents/bugfix/bugfix-analyst.md \
+  .opencode/agents/bugfix/bugfix-architect.md \
+  .opencode/workflows/feature-workflow.md \
+  .opencode/workflows/bugfix-workflow.md \
+  .opencode/workflows/document-standards.md \
+  documentation/architecture.md \
+  documentation/agent-responsibilities.md \
+  documentation/workflow-states.md \
+  tickets/features/.gitkeep \
+  tickets/bugfixes/.gitkeep \
+  templates/feature/.gitkeep \
+  templates/bugfix/.gitkeep \
+  README.md \
+  .gitignore
