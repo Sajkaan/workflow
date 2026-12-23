@@ -115,10 +115,14 @@ Allowed next states:
 
 - ANALYSIS
 - ARCHITECTURE
+- DEVELOPMENT
+- DEVELOPER_CORRECTION
 - REJECTED
 - BLOCKED
 
 The next state depends on the human's response.
+
+DEVELOPMENT and DEVELOPER_CORRECTION are allowed only when the workflow was paused from development, correction or testing, and the approved plan is unchanged. If scope or architecture changes, return to ARCHITECTURE and obtain a new approval.
 
 The orchestrator must record the human's answers and decisions.
 
@@ -173,6 +177,7 @@ Allowed next states:
 
 - DEVELOPMENT
 - ARCHITECTURE
+- ANALYSIS
 - REJECTED
 - BLOCKED
 
@@ -222,6 +227,7 @@ Allowed next states:
 
 - READY_FOR_REVIEW
 - DEVELOPER_CORRECTION
+- WAITING_FOR_HUMAN
 - BLOCKED
 
 Transition conditions:
@@ -242,7 +248,7 @@ FAIL:
 - One or more mandatory requirements are not met.
 - Blocking defects remain.
 
-FAIL transitions to DEVELOPER_CORRECTION.
+FAIL transitions to DEVELOPER_CORRECTION. After two correction cycles, FAIL transitions to WAITING_FOR_HUMAN instead.
 
 ### DEVELOPER_CORRECTION
 
@@ -284,6 +290,7 @@ Required deliverables:
 - Functional review.
 - Security review.
 - Final verdict.
+- Final summary (`14-final-summary.md`).
 
 The orchestrator prepares the final human review.
 
@@ -330,7 +337,12 @@ Required information:
 
 This is a paused state, not necessarily a terminal state.
 
-The orchestrator may resume the previous valid state after resolving the blocker.
+Allowed next states:
+
+- The state recorded in `resume_state` when the workflow was blocked.
+- REJECTED
+
+Leaving BLOCKED never satisfies an approval gate.
 
 ### REJECTED
 
@@ -463,14 +475,19 @@ Required deliverables:
 - Test recommendations.
 - Final report.
 
+If the investigation is inconclusive, the fix recommendation, risk assessment and test recommendations are optional. The final report must state what was checked and which evidence is missing.
+
 The human reviews the findings.
 
 Allowed next states:
 
 - COMPLETED
+- ARCHITECTURE_REVIEW
 - FURTHER_INVESTIGATION
 - REJECTED
 - BLOCKED
+
+ARCHITECTURE_REVIEW is used when the human requests an alternative solution. Closing without a fix is COMPLETED with that decision recorded.
 
 ### COMPLETED
 
@@ -489,6 +506,11 @@ The investigation cannot continue.
 The blocker must be documented.
 
 This is a paused state.
+
+Allowed next states:
+
+- The state recorded in `resume_state` when the workflow was blocked.
+- REJECTED
 
 ### REJECTED
 
@@ -591,6 +613,10 @@ workflow:
 
   pending_approval: null
 
+  resume_state: null
+
+  approvals: []
+
   correction_cycles: 0
 
   blockers: []
@@ -604,6 +630,22 @@ workflow:
     reason: "Ticket initialized"
     timestamp: "2026-12-22T10:00:00Z"
 ```
+
+Each human decision is appended to `approvals`:
+
+yaml
+
+```
+- gate: implementation_plan
+  decision: APPROVE
+  plan_version: 1
+  human_response: "Exact answer from the human"
+  date: "2026-12-22"
+```
+
+An approval is valid only for the recorded plan version.
+
+Use a full timestamp when the time is known. Otherwise record the date only.
 
 The example values must be replaced with actual ticket data.
 

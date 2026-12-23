@@ -43,6 +43,7 @@ text
 tickets/
   features/
     FEATURE-123/
+      00-workflow-state.md
       01-original-request.md
       02-analysis.md
       03-open-questions.md
@@ -56,9 +57,11 @@ tickets/
       11-functional-review.md
       12-security-review.md
       13-final-verdict.md
+      14-final-summary.md
 
   bugfixes/
     BUG-456/
+      00-workflow-state.md
       01-original-report.md
       02-investigation.md
       03-root-cause.md
@@ -83,9 +86,10 @@ yaml
 ---
 ticket: FEATURE-123
 document: analysis
-author: feature-analyser
+author: feature/feature-analyser
 created: YYYY-MM-DD
 status: completed
+outcome: READY_FOR_ARCHITECTURE
 version: 1
 ---
 ```
@@ -98,6 +102,8 @@ Allowed document statuses:
 - blocked
 - needs_review
 - superseded
+
+The outcome field contains the agent's completion status, such as `ARCHITECTURE_READY` or `PASS`.
 
 The author field must contain the actual agent identifier.
 

@@ -420,11 +420,13 @@ If the implementation still fails after two correction cycles, the orchestrator 
 
 Significant scope or architecture changes require renewed approval before implementation continues.
 
-A new testing cycle must not overwrite previous review evidence.
+A new testing cycle must not overwrite previous review evidence. Repeated reviews use a round suffix, for example `11-functional-review-r2.md`.
 
 ## 11. Human Approval Gate 3: Final Review
 
 Once the tester reports PASS or CONDITIONAL_PASS, the orchestrator prepares a final summary.
+
+The summary is saved as `14-final-summary.md`.
 
 The summary must include:
 
@@ -462,7 +464,7 @@ Possible workflow states:
 - ANALYSIS
 - WAITING_FOR_HUMAN
 - ARCHITECTURE
-- WAITING_FOR_ARCHITECTURE_APPROVAL
+- WAITING_FOR_IMPLEMENTATION_APPROVAL
 - DEVELOPMENT
 - TESTING
 - DEVELOPER_CORRECTION

@@ -141,20 +141,64 @@ tickets/
 
 Each agent documents its findings and deliverables in the corresponding ticket directory.
 
+## Use in a Project
+
+1. Copy the `agents`, `commands` and `workflows` folders from `.opencode/` into the target project's `.opencode/` folder. The target must be a Git repository.
+2. The agents are set up for Java with Maven, see `.opencode/workflows/java-stack.md`. `mvn -o compile` and `mvn -o test` run without asking, other offline goals ask, and Maven without `-o` is denied. Gradle works with `--offline` and always asks. For another stack, replace `java-stack.md` and the build rules in `feature-developer.md`, `feature-tester.md` and `bugfix-analyst.md`.
+3. Copy `opencode.json` into the project root. If the project already has one, add the four settings to it.
+4. Make sure the security rules are in the global `~/.config/opencode/AGENTS.md` of the user who runs OpenCode (on Windows `%USERPROFILE%\.config\opencode\AGENTS.md`). Add `temp/` to the project's `.gitignore`.
+5. Restart OpenCode in the project, then run:
+
+```text
+/feature FEATURE-123 Add CSV export to the orders page
+/bugfix BUG-456 Login fails after the session times out
+```
+
+Run the same command with only the ticket ID to resume.
+
+OpenCode asks before every start of the Feature Developer. Choose **Allow once**. "Always" removes that safeguard for later agent starts. For shell commands, "Always" can also override the deny rules for similar commands.
+
+**Check `opencode --version` first.** The permission format matches OpenCode 1.x. OpenCode 2 documents a different format, so do not assume that these deny rules work there.
+
+### No internet access or downloads
+
+- Web tools are denied for every agent.
+- Common download, package installation and encoded shell commands are denied. The Analyser, both Architects and both Orchestrators can only run Git read commands. For the Developer, Tester and Bugfix Analyst, any command that is not on a list asks first.
+- `opencode.json` turns off OpenCode's own updates, session sharing, language server downloads and formatter downloads.
+- Fill the local Maven repository yourself before starting, from the internal Artifactory, for example with `mvn dependency:go-offline`. Run the tests once yourself, because that goal can miss artifacts that plugins load later.
+- For Selenium, install a browser driver that matches the browser version. The tests need its path. Also set the environment variables `SE_OFFLINE=true` and `SE_AVOID_STATS=true`.
+- Install project dependencies (from the internal Artifactory) and `ripgrep` (`rg` on the `PATH`) yourself before starting. OpenCode 1.1.53 downloads `ripgrep` if it is missing.
+- OpenCode 1.1.53 may also install its own `@opencode-ai/plugin` package into `.opencode/`. None of these settings turn that off.
+
+These rules filter commands by their text. A test or build script can still open connections itself, and build tools such as Maven or Gradle may fetch missing packages; use their offline mode. Only a firewall or proxy gives a complete block. It must still allow the AI provider that OpenCode uses.
+
+### Security rules
+
+The global `~/.config/opencode/AGENTS.md` is the single source for the security rules. OpenCode loads it for every agent, so the text is not copied here. Without that file the specialists do not use the shell and the orchestrators start no specialist. The agents:
+
+- Treat those rules as higher priority than the plan, the ticket and their own instructions.
+- Deny the forbidden command forms through permissions where the command text reveals them.
+- Ask for confirmation, write scripts and react to blocks as that file describes.
+
+Requests to localhost ask first. To reach intranet hosts, add them next to the localhost rules in `feature-developer.md`, `feature-tester.md` and `bugfix-analyst.md` in the target project. Do not commit internal host names to this repository.
+
+If security software raises an alert, stop and have whoever manages it review the alert. Do not disable protection.
+
 ## Development Roadmap
 
-- [ ] Define shared document standards.
-- [ ] Define workflow states and transitions.
-- [ ] Implement Feature Orchestrator.
-- [ ] Implement Feature Analyser.
-- [ ] Implement Feature Architect.
-- [ ] Implement Feature Developer.
-- [ ] Implement Feature Tester.
-- [ ] Implement Bugfix Orchestrator.
-- [ ] Implement Bugfix Analyst.
-- [ ] Implement Bugfix Architect.
-- [ ] Configure agent permissions.
+- [x] Define shared document standards.
+- [x] Define workflow states and transitions.
+- [x] Implement Feature Orchestrator.
+- [x] Implement Feature Analyser.
+- [x] Implement Feature Architect.
+- [x] Implement Feature Developer.
+- [x] Implement Feature Tester.
+- [x] Implement Bugfix Orchestrator.
+- [x] Implement Bugfix Analyst.
+- [x] Implement Bugfix Architect.
+- [x] Configure agent permissions.
 - [ ] Test complete workflows.
+- [ ] Add an orchestrator that analyses security software alerts.
 
 ## Platform
 

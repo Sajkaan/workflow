@@ -126,8 +126,8 @@ The orchestrator must read:
 
 - `00-workflow-state.md`
 - `01-original-request.md`
-- Human approval records.
-- Final workflow summary.
+- Human approval records, stored in `00-workflow-state.md`.
+- `14-final-summary.md`
 
 ### Permissions
 
